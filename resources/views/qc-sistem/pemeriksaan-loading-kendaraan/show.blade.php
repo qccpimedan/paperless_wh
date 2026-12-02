@@ -432,14 +432,16 @@
                 <!-- Action Buttons -->
                 <div class="col-md-12">
                     <div class="d-flex gap-2">
-                        <a href="{{ route('pemeriksaan-loading-kendaraan.edit', $pemeriksaanLoadingKendaraan->uuid) }}" 
-                           class="btn btn-warning">
-                            <i class="bi bi-pencil"></i> Edit
-                        </a>
                         <a href="{{ route('pemeriksaan-loading-kendaraan.index') }}" 
                            class="btn btn-secondary">
                             <i class="bi bi-arrow-left"></i> Kembali
                         </a>
+                        @can('edit_pemeriksaan_loading_kendaraan')
+                            <a href="{{ route('pemeriksaan-loading-kendaraan.edit', $pemeriksaanLoadingKendaraan->uuid) }}" 
+                            class="btn btn-warning">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                        @endcan
                     </div>
                 </div>
             </div>

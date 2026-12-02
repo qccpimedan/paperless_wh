@@ -27,12 +27,14 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h4 class="mb-0">Detail Pemeriksaan Loading Produk</h4>
                     <div>
-                        <a href="{{ route('pemeriksaan-loading-produk.edit', $pemeriksaanLoading->uuid) }}" class="btn btn-warning">
-                            <i class="bi bi-pencil"></i> Edit
-                        </a>
                         <a href="{{ route('pemeriksaan-loading-produk.index') }}" class="btn btn-secondary">
                             <i class="bi bi-arrow-left"></i> Kembali
                         </a>
+                        @can('edit_pemeriksaan_loading_produk')
+                            <a href="{{ route('pemeriksaan-loading-produk.edit', $pemeriksaanLoading->uuid) }}" class="btn btn-warning">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                        @endcan
                     </div>
                 </div>
                 <div class="card-body">

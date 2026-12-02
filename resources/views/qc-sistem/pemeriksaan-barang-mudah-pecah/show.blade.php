@@ -166,7 +166,9 @@
 
             <div class="row mt-3">
                 <div class="col-md-12">
-                    <a href="{{ route('pemeriksaan-barang-mudah-pecah.edit', $pemeriksaanBarangMudahPecah->uuid) }}" class="btn btn-warning me-1">Edit</a>
+                    @can('edit_pemeriksaan_barang_mudah_pecah')
+                        <a href="{{ route('pemeriksaan-barang-mudah-pecah.edit', $pemeriksaanBarangMudahPecah->uuid) }}" class="btn btn-warning me-1">Edit</a>
+                    @endcan
                     <a href="{{ route('pemeriksaan-barang-mudah-pecah.index') }}" class="btn btn-light-secondary">Kembali</a>
                 </div>
             </div>

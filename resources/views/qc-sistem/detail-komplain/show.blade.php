@@ -242,10 +242,12 @@
                         </div>
                         <div class="card-body">
                             <div class="d-grid gap-2">
-                                <!-- <a href="{{ route('detail-komplain.edit', $detailKomplain->uuid) }}" 
-                                   class="btn btn-warning">
-                                    <i class="bi bi-pencil"></i> Edit Komplain
-                                </a> -->
+                                @can('edit_detail_komplain')
+                                    <a href="{{ route('detail-komplain.edit', $detailKomplain->uuid) }}" 
+                                       class="btn btn-warning">
+                                        <i class="bi bi-pencil"></i> Edit Komplain
+                                    </a>
+                                @endcan
                                 <!-- @if(!$detailKomplain->upload_suplier)
                                     <button type="button" class="btn btn-primary" data-bs-toggle="modal" 
                                             data-bs-target="#uploadModal">

@@ -246,7 +246,9 @@
             <div class="fp-actions">
                 <a href="{{ route('pemeriksaan-produk-finish-good.index') }}" class="fp-btn"><i class="bi bi-arrow-left"></i> Kembali</a>
                 <!-- <button type="button" class="fp-btn" onclick="window.print()"><i class="bi bi-printer"></i> Cetak PDF</button> -->
-                <a href="{{ route('pemeriksaan-produk-finish-good.edit', $m->uuid) }}" class="fp-btn fp-btn-warn"><i class="bi bi-pencil-square"></i> Edit Data</a>
+                @can('edit_pemeriksaan_produk_finish_good')
+                    <a href="{{ route('pemeriksaan-produk-finish-good.edit', $m->uuid) }}" class="fp-btn fp-btn-warn"><i class="bi bi-pencil-square"></i> Edit Data</a>
+                @endcan
             </div>
         </div>
 
