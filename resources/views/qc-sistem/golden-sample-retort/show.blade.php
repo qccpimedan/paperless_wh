@@ -178,7 +178,9 @@
 
             <div class="row mt-3">
                 <div class="col-md-12">
-                    <a href="{{ route('golden-sample-reports.edit', $goldenSampleReport->uuid) }}" class="btn btn-warning me-1">Edit</a>
+                    @can('edit_golden_sample_retort')
+                        <a href="{{ route('golden-sample-reports.edit', $goldenSampleReport->uuid) }}" class="btn btn-warning me-1">Edit</a>
+                    @endcan
                     <a href="{{ route('golden-sample-reports.index') }}" class="btn btn-light-secondary">Kembali</a>
                 </div>
             </div>

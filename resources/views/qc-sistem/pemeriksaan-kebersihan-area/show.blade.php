@@ -181,7 +181,9 @@
 
                                 <div class="col-md-12 d-flex justify-content-end mt-4">
                                     <a href="{{ route('pemeriksaan-kebersihan-area.index') }}" class="btn btn-light-secondary me-1 mb-1">Kembali</a>
-                                    <a href="{{ route('pemeriksaan-kebersihan-area.edit', $pemeriksaanKebersihanArea->uuid) }}" class="btn btn-warning me-1 mb-1">Edit</a>
+                                     @can('edit_pemeriksaan_kebersihan_area')
+                                        <a href="{{ route('pemeriksaan-kebersihan-area.edit', $pemeriksaanKebersihanArea->uuid) }}" class="btn btn-warning me-1 mb-1">Edit</a>
+                                     @endcan
                                 </div>
                             </div>
                         </div>

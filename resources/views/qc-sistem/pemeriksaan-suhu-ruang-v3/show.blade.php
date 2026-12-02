@@ -382,7 +382,9 @@
             <small><i class="bi bi-info-circle-fill text-primary"></i> Perubahan terakhir tercatat pada riwayat data di atas.</small>
             <div class="fp-actions">
                 <a href="{{ route('pemeriksaan-suhu-ruang-v3.index') }}" class="fp-btn"><i class="bi bi-arrow-left"></i> Kembali</a>
-                <a href="{{ route('pemeriksaan-suhu-ruang-v3.edit', $m) }}" class="fp-btn fp-btn-primary"><i class="bi bi-pencil-square"></i> Edit Data</a>
+                @can('edit_pemeriksaan_suhu_ruang_v3')
+                    <a href="{{ route('pemeriksaan-suhu-ruang-v3.edit', $m) }}" class="fp-btn fp-btn-primary"><i class="bi bi-pencil-square"></i> Edit Data</a>
+                @endcan
             </div>
         </div>
     </div>
