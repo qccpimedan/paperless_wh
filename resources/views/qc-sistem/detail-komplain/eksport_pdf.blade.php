@@ -228,6 +228,7 @@
             <tr><td style="width: 35%; font-weight: bold;">Analisa Penyebab:</td><td><div class="form-box"></div></td></tr>
             <tr><td style="font-weight: bold;">Tindakan Perbaikan :</td><td><div class="form-box"></div></td></tr>
             <tr><td style="font-weight: bold;">Di Isi Oleh :</td><td><div class="form-box-small"></div></td></tr>
+            <tr><td style="font-weight: bold;">Tanggal :</td><td><div class="form-box-small"></div></td></tr>
             <tr><td style="font-weight: bold;">TTD :</td><td><div class="signature-box"></div></td></tr>
             <tr><td style="font-weight: bold;">Jabatan :</td><td><div class="form-box-small"></div></td></tr>
         </table>

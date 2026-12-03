@@ -189,12 +189,12 @@
                                                 @if($item->upload_suplier)
                                                     <a href="{{ asset('storage/' . $item->upload_suplier) }}" 
                                                     target="_blank" class="btn btn-sm btn-success">
-                                                        <i class="bi bi-download"></i> Download
+                                                        <i class="bi bi-download"></i> Download Hasil Supplier
                                                     </a>
                                                 @else
                                                     <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal" 
                                                             data-bs-target="#uploadModal{{ $item->uuid }}">
-                                                        <i class="bi bi-upload"></i> Upload
+                                                        <i class="bi bi-upload"></i> Upload Form Supplier
                                                     </button>
                                                 @endif
                                             </td>
@@ -228,8 +228,8 @@
                                                     @can('view_detail_komplain') <a href="{{ route('detail-komplain.show', $item->uuid) }}" class="btn btn-sm btn-info text-white"><i class="bi bi-eye"></i></a> @endcan
                                                     @can('edit_detail_komplain') <a href="{{ route('detail-komplain.edit', $item->uuid) }}" class="btn btn-sm btn-warning text-white"><i class="bi bi-pencil"></i></a> @endcan
                                                     <a href="{{ route('detail-komplain.export-pdf', ['uuid' => $item->uuid]) }}"
-                                                        class="btn btn-sm btn-danger" title="Download PDF">
-                                                        <i class="bi-file-earmark-text"></i>
+                                                        class="btn btn-sm btn-success">
+                                                        <i class="bi bi-download me-1"></i> Download Form Supplier
                                                     </a>
                                                     <!-- <a href="{{ route('detail-komplain.export-excel', $item->uuid) }}" class="btn btn-sm btn-success" title="Export Excel">
                                                         <i class="bi bi-file-earmark-excel"></i>
