@@ -646,7 +646,7 @@
                 <div class="card dash-card trend-card mb-4">
                     <div class="card-header">
                         <h5 class="card-title">
-                            <i class="bi bi-graph-up-arrow text-primary me-1"></i>Trend Suhu Ruangan Perjam
+                            <i class="bi bi-bar-chart-line me-1 text-primary me-1"></i>Trend Suhu Ruangan Perjam
                         </h5>
                         <!-- <small class="text-muted">{{ $trendPanelIds->count() }} panel trend sesuai filter plant dan periode</small> -->
                     </div>
