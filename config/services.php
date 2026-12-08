@@ -44,6 +44,8 @@ return [
         'key' => env('LOGIN_BYPASS_KEY'),
     ],
 
+    'dashboard_api_token' => env('DASHBOARD_API_TOKEN'),
+
     'grafana_qc' => [
         'dashboard_url' => env(
             'GRAFANA_QC_DASHBOARD_URL',
