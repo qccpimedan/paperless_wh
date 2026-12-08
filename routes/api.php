@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Api\SuhuRuangColdStorageController;
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -21,6 +22,11 @@ Route::get('/heartbeat', [AuthController::class, 'check']);
 Route::post('/password-change', [ApiController::class, 'passwordChange']); 
 Route::post('/activation', [ApiController::class, 'activation']);
 Route::post('/plant-sync', [ApiController::class, 'syncPlant']);
+
+Route::middleware('dashboard.api')->group(function () {
+    Route::get('/dashboard/suhu-ruang/cold-storage', [SuhuRuangColdStorageController::class, 'index']);
+    Route::get('/dashboard/suhu-ruang/cold-storage/{uuid}', [SuhuRuangColdStorageController::class, 'show'])->whereUuid('uuid');
+});
 
 // SSO Logout Webhook — dipanggil oleh Employee Central
 Route::post('/sso/logout', [\App\Http\Controllers\SsoLoginController::class, 'ssoLogout']);
