@@ -54,11 +54,11 @@ class SuhuRuangColdStorageController extends Controller
 
     public function show(string $uuid)
     {
-        $record = PemeriksaanSuhuRuang::with(['user.plant', 'shift', 'produk'])->where('uuid', $uuid)->first();
+        $record = PemeriksaanSuhuRuang::with(['user.plant', 'produk'])->where('uuid', $uuid)->first();
         $source = 'food_processing';
 
         if (!$record) {
-            $record = PemeriksaanSuhuRuangV2::with(['user.plant', 'shift', 'produk'])->where('uuid', $uuid)->first();
+            $record = PemeriksaanSuhuRuangV2::with(['user.plant', 'produk'])->where('uuid', $uuid)->first();
             $source = 'cs_meat';
         }
         if (!$record) return response()->json(['message' => 'Data suhu ruang tidak ditemukan.'], 404);
@@ -69,12 +69,12 @@ class SuhuRuangColdStorageController extends Controller
 
     private function queryV1(Carbon $from, Carbon $to, ?int $plantId)
     {
-        return $this->applyFilters(PemeriksaanSuhuRuang::with(['user.plant', 'shift', 'produk']), $from, $to, $plantId);
+        return $this->applyFilters(PemeriksaanSuhuRuang::with(['user.plant', 'produk']), $from, $to, $plantId);
     }
 
     private function queryV2(Carbon $from, Carbon $to, ?int $plantId)
     {
-        return $this->applyFilters(PemeriksaanSuhuRuangV2::with(['user.plant', 'shift', 'produk']), $from, $to, $plantId);
+        return $this->applyFilters(PemeriksaanSuhuRuangV2::with(['user.plant', 'produk']), $from, $to, $plantId);
     }
 
     private function applyFilters($query, Carbon $from, Carbon $to, ?int $plantId)
@@ -119,7 +119,6 @@ class SuhuRuangColdStorageController extends Controller
             'pukul' => $record->pukul ? Carbon::parse($record->pukul)->format('H:i') : null,
             'plant' => $record->user?->plant?->plant,
             'plant_id' => $record->user?->id_plant,
-            'shift' => $record->shift?->shift,
             'produk' => $record->produk?->nama_produk,
             'cold_storage' => $this->onlyColdStorageUnits($coldStorage),
             'created_at' => $record->created_at?->toIso8601String(),
