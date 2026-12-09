@@ -102,26 +102,21 @@ class SuhuRuangColdStorageController extends Controller
     private function transformV1(PemeriksaanSuhuRuang $record): array
     {
         $data = is_array($record->suhu_data) ? $record->suhu_data : [];
-        return $this->transformRecord($record, 'food_processing', $data['cold_storage'] ?? []);
+        return $this->transformRecord($record, $data['cold_storage'] ?? []);
     }
 
     private function transformV2(PemeriksaanSuhuRuangV2 $record): array
     {
-        return $this->transformRecord($record, 'cs_meat', $record->suhu_cold_storage ?? []);
+        return $this->transformRecord($record, $record->suhu_cold_storage ?? []);
     }
 
-    private function transformRecord($record, string $source, $coldStorage): array
+    private function transformRecord($record, $coldStorage): array
     {
         return [
-            'source' => $source,
-            'uuid' => $record->uuid,
             'tanggal' => $record->tanggal?->format('d/m/Y'),
             'pukul' => $record->pukul ? Carbon::parse($record->pukul)->format('H:i') : null,
             'plant' => $record->user?->plant?->plant,
-            'plant_id' => $record->user?->id_plant,
-            'produk' => $record->produk?->nama_produk,
             'cold_storage' => $this->onlyColdStorageUnits($coldStorage),
-            'created_at' => $record->created_at?->toIso8601String(),
             'tanggal_sort' => $record->tanggal?->toDateString(),
             'created_at_sort' => $record->created_at?->timestamp ?? 0,
         ];
