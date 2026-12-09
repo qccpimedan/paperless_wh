@@ -38,6 +38,15 @@ class SuhuRuangColdStorageController extends Controller
             ['created_at_sort', 'asc'],
         ])->values();
 
+        $foodProcessing = $records
+            ->where('source', 'food_processing')
+            ->map(fn ($r) => $this->withoutSortFields($r))
+            ->values();
+        $csMeat = $records
+            ->where('source', 'cs_meat')
+            ->map(fn ($r) => $this->withoutSortFields($r))
+            ->values();
+
         return response()->json([
             'filters' => [
                 'date' => $validated['date'] ?? null,
@@ -47,8 +56,15 @@ class SuhuRuangColdStorageController extends Controller
                 'plant_id' => $plantId,
                 'source' => $validated['source'] ?? null,
             ],
-            'count' => $records->count(),
-            'data' => $records->map(fn ($r) => $this->withoutSortFields($r))->values(),
+            'count' => [
+                'food_processing' => $foodProcessing->count(),
+                'cs_meat' => $csMeat->count(),
+                'total' => $records->count(),
+            ],
+            'data' => [
+                'food_processing' => $foodProcessing,
+                'cs_meat' => $csMeat,
+            ],
         ]);
     }
 
@@ -114,14 +130,10 @@ class SuhuRuangColdStorageController extends Controller
     {
         return [
             'source' => $source,
-            'uuid' => $record->uuid,
             'tanggal' => $record->tanggal?->format('d/m/Y'),
             'pukul' => $record->pukul ? Carbon::parse($record->pukul)->format('H:i') : null,
             'plant' => $record->user?->plant?->plant,
-            'plant_id' => $record->user?->id_plant,
-            'produk' => $record->produk?->nama_produk,
             'cold_storage' => $this->onlyColdStorageUnits($coldStorage),
-            'created_at' => $record->created_at?->toIso8601String(),
             'tanggal_sort' => $record->tanggal?->toDateString(),
             'created_at_sort' => $record->created_at?->timestamp ?? 0,
         ];
@@ -147,7 +159,7 @@ class SuhuRuangColdStorageController extends Controller
 
     private function withoutSortFields(array $record): array
     {
-        unset($record['tanggal_sort'], $record['created_at_sort']);
+        unset($record['source'], $record['tanggal_sort'], $record['created_at_sort']);
         return $record;
     }
 }
