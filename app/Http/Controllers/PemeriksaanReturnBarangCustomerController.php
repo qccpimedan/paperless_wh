@@ -10,6 +10,7 @@ use App\Models\Produk;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\QcAutoApprovalService;
 use Illuminate\Support\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use Maatwebsite\Excel\Facades\Excel;
@@ -370,7 +371,8 @@ class PemeriksaanReturnBarangCustomerController extends Controller
         // dd($validated);
         
         try {
-            PemeriksaanReturnBarangCustomer::create($validated);
+            $pemeriksaan = PemeriksaanReturnBarangCustomer::create($validated);
+            app(QcAutoApprovalService::class)->applyOnCreate($pemeriksaan);
             return redirect()->route('return-barang.index')->with('success', 'Pemeriksaan return barang berhasil ditambahkan!');
         } catch (\Exception $e) {
             // Log error untuk debugging

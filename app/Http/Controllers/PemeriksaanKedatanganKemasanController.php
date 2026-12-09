@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Distributor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\QcAutoApprovalService;
 use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use App\Exports\SingleRecordViewExport;
@@ -461,7 +462,8 @@ return view('qc-sistem.pemeriksaan-kedatangan-kemasan.index', compact('pemeriksa
             'file_coa_array' => json_encode(is_array($fileCoaPaths) ? array_values($fileCoaPaths) : []),
         ];
     
-        PemeriksaanKedatanganKemasan::create($data);
+        $pemeriksaan = PemeriksaanKedatanganKemasan::create($data);
+        app(QcAutoApprovalService::class)->applyOnCreate($pemeriksaan);
     
         return redirect()->route('pemeriksaan-kedatangan-kemasan.index')
             ->with('success', 'Data pemeriksaan kedatangan kemasan berhasil ditambahkan!');

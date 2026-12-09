@@ -8,6 +8,7 @@ use App\Models\Shift;
 use App\Models\InputDeskripsi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\QcAutoApprovalService;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use App\Exports\SingleRecordViewExport;
@@ -134,7 +135,7 @@ class GoldenSampleReportController extends Controller
 
         $idPlant = $request->id_plant === 'other' ? null : $request->id_plant;
         
-        GoldenSampleReport::create([
+        $goldenSampleReport = GoldenSampleReport::create([
             'id_user' => Auth::id(),
             'id_plant' => $idPlant,
             'id_shift' => $request->id_shift,  // Added shift_id
@@ -145,6 +146,7 @@ class GoldenSampleReportController extends Controller
             'sample_storage' => $request->sample_storage,
             'samples' => $request->samples,
         ]);
+        app(QcAutoApprovalService::class)->applyOnCreate($goldenSampleReport);
 
         return redirect()->route('golden-sample-reports.index')
                     ->with('success', 'Golden Sample Report berhasil ditambahkan!');

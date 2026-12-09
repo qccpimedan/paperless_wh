@@ -12,6 +12,7 @@ use App\Models\Produk;
 use App\Exports\SingleRecordViewExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\QcAutoApprovalService;
 use Illuminate\Validation\ValidationException;
 use Monarobase\CountryList\CountryListFacade as Countries;
 use Maatwebsite\Excel\Facades\Excel;
@@ -578,7 +579,8 @@ return view('qc-sistem.pemeriksaan-kedatangan-chemical.index', compact('pemeriks
             'detail_chemicals' => $detailChemicals,
         ];
 
-        PemeriksaanKedatanganChemical::create($data);
+        $pemeriksaan = PemeriksaanKedatanganChemical::create($data);
+        app(QcAutoApprovalService::class)->applyOnCreate($pemeriksaan);
 
         return redirect()->route('pemeriksaan-chemical.index')
             ->with('success', 'Data pemeriksaan kedatangan chemical berhasil ditambahkan!');

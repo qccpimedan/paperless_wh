@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Exports\SingleRecordViewExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\QcAutoApprovalService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
@@ -731,6 +732,7 @@ class PemeriksaanKedatanganBahanBakuPenunjangController extends Controller
         
         try {
             $pemeriksaan = PemeriksaanKedatanganBahanBakuPenunjang::create($data);
+            app(QcAutoApprovalService::class)->applyOnCreate($pemeriksaan);
             Log::info('Data berhasil disimpan dengan ID: ' . $pemeriksaan->id);
         } catch (\Exception $e) {
             Log::error('Error saat menyimpan data: ' . $e->getMessage());

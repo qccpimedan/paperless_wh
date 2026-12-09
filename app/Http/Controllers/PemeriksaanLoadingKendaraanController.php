@@ -10,6 +10,7 @@ use App\Models\StdPrecooling;
 use Illuminate\Http\Request;
 use App\Models\Shift;
 use Illuminate\Support\Facades\Auth;
+use App\Services\QcAutoApprovalService;
 use App\Models\User;
 use App\Exports\SingleRecordViewExport;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
@@ -235,7 +236,7 @@ class PemeriksaanLoadingKendaraanController extends Controller
                 elseif ($entry['segel_gembok'] === 'gembok') $segelGembok = false;
             }
 
-            PemeriksaanLoadingKendaraan::create([
+            $pemeriksaan = PemeriksaanLoadingKendaraan::create([
                 'id_user' => Auth::id(),
                 'tanggal' => $request->tanggal,
                 'id_shift' => $request->id_shift,
@@ -256,6 +257,7 @@ class PemeriksaanLoadingKendaraanController extends Controller
                 'segel_gembok' => $segelGembok,
                 'no_segel' => $segelGembok === true ? ($entry['no_segel'] ?? null) : null,
             ]);
+            app(QcAutoApprovalService::class)->applyOnCreate($pemeriksaan);
         }
 
         return redirect()->route('pemeriksaan-loading-kendaraan.index')

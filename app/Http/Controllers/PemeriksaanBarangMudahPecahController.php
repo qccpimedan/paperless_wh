@@ -10,6 +10,7 @@ use App\Models\InputAreaLocation;
 use App\Models\Barang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\QcAutoApprovalService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Models\User;
@@ -205,6 +206,7 @@ class PemeriksaanBarangMudahPecahController extends Controller
                 'tanggal' => $request->tanggal,
                 'id_area' => $request->id_area,
             ]);
+            app(QcAutoApprovalService::class)->applyOnCreate($pemeriksaan);
 
             // 5. CREATE DETAIL RECORDS
             foreach ($validDetails as $detail) {

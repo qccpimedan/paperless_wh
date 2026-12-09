@@ -11,6 +11,7 @@ use App\Exports\SingleRecordViewExport;
 use App\Imports\PemeriksaanSuhuRuangV3Import;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\QcAutoApprovalService;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\Traits\HasAuditController;
 
@@ -157,7 +158,8 @@ class PemeriksaanSuhuRuangV3Controller extends Controller
             $data[$field] = !empty($suhuData) ? $suhuData : null;
         }
 
-        PemeriksaanSuhuRuangV3::create($data);
+        $pemeriksaan = PemeriksaanSuhuRuangV3::create($data);
+        app(QcAutoApprovalService::class)->applyOnCreate($pemeriksaan);
 
         return redirect()->route('pemeriksaan-suhu-ruang-v3.index')->with('success', 'Pemeriksaan suhu ruang V3 berhasil dibuat!');
     }
