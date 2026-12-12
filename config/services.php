@@ -49,7 +49,7 @@ return [
     'grafana_qc' => [
         'dashboard_url' => env(
             'GRAFANA_QC_DASHBOARD_URL',
-            'http://10.30.4.69:3000/d/adcflvh/smartwh'
+            'http://10.7.10.111:3000/d/adcflvh/smartwh'
         ),
     ],
 
