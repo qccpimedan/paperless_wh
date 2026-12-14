@@ -12,31 +12,11 @@ class SuhuRuangColdStorageController extends Controller
 {
     public function index(Request $request)
     {
-        $validated = $request->validate([
-            'date' => ['nullable', 'date_format:Y-m-d'],
-            'start_date' => ['nullable', 'date_format:Y-m-d'],
-            'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
-            'month' => ['nullable', 'date_format:Y-m'],
-            'plant_id' => ['nullable', 'integer'],
-            'plan_id' => ['nullable', 'integer'],
-            'source' => ['nullable', 'in:food_processing,cs_meat'],
-        ]);
-
+        $validated = $this->validateFilters($request);
         $plantId = $validated['plant_id'] ?? $validated['plan_id'] ?? null;
+        $plantName = $validated['plant_name'] ?? null;
         [$from, $to, $month] = $this->resolveDateRange($validated);
-        $records = collect();
-
-        if (($validated['source'] ?? null) !== 'cs_meat') {
-            $records = $records->merge($this->queryV1($from, $to, $plantId)->get()->map(fn ($r) => $this->transformV1($r)));
-        }
-        if (($validated['source'] ?? null) !== 'food_processing') {
-            $records = $records->merge($this->queryV2($from, $to, $plantId)->get()->map(fn ($r) => $this->transformV2($r)));
-        }
-
-        $records = $records->filter(fn ($r) => $r['cold_storage'] !== [])->sortBy([
-            ['tanggal_sort', 'asc'],
-            ['created_at_sort', 'asc'],
-        ])->values();
+        $records = $this->getRecords($from, $to, $plantId, $plantName, $validated['source'] ?? null);
 
         $foodProcessing = $records
             ->where('source', 'food_processing')
@@ -53,9 +33,10 @@ class SuhuRuangColdStorageController extends Controller
                 'start_date' => $validated['start_date'] ?? $from->format('Y-m-d'),
                 'end_date' => $validated['end_date'] ?? $to->format('Y-m-d'),
                 'month' => $month,
-                'plant_id' => $plantId,
+                'plant' => $plantName,
                 'source' => $validated['source'] ?? null,
             ],
+<<<<<<< Updated upstream
             'count' => [
                 'food_processing' => $foodProcessing->count(),
                 'cs_meat' => $csMeat->count(),
@@ -64,6 +45,57 @@ class SuhuRuangColdStorageController extends Controller
             'data' => [
                 'food_processing' => $foodProcessing,
                 'cs_meat' => $csMeat,
+=======
+            'data' => [
+                'food_processing' => $records->where('source', 'food_processing')->map(fn ($r) => $this->withoutSortFields($r))->values(),
+                'cs_meat' => $records->where('source', 'cs_meat')->map(fn ($r) => $this->withoutSortFields($r))->values(),
+            ],
+        ]);
+    }
+
+    public function summary(Request $request)
+    {
+        $validated = $this->validateFilters($request);
+        $plantId = $validated['plant_id'] ?? $validated['plan_id'] ?? null;
+        $plantName = $validated['plant_name'] ?? null;
+        [$from, $to, $month] = $this->resolveDateRange($validated);
+        $records = $this->getRecords($from, $to, $plantId, $plantName, $validated['source'] ?? null);
+
+        $plants = $records->groupBy('plant')->map(function ($plantRecords, $plant) {
+            $actuals = $plantRecords
+                ->flatMap(fn ($record) => collect($record['cold_storage']))
+                ->pluck('actual')
+                ->map(fn ($value) => $this->numericTemperature($value))
+                ->filter(fn ($value) => $value !== null)
+                ->values();
+
+            $insideStd = $actuals->filter(fn ($value) => $value <= -18)->count();
+
+            return [
+                'plant' => $plant,
+                'avg' => $actuals->isNotEmpty() ? round($actuals->avg(), 2) : null,
+                'inside_std' => $insideStd,
+                'outside_std' => $actuals->count() - $insideStd,
+            ];
+        })->values();
+
+        return response()->json([
+            'success' => true,
+            'filters' => [
+                'month' => $month,
+                'start_date' => $validated['start_date'] ?? $from->format('Y-m-d'),
+                'end_date' => $validated['end_date'] ?? $to->format('Y-m-d'),
+                'plant' => $plantName,
+                'source' => $validated['source'] ?? null,
+            ],
+            'data' => [
+                'count' => [
+                    'food_processing' => $records->where('source', 'food_processing')->count(),
+                    'cs_meat' => $records->where('source', 'cs_meat')->count(),
+                    'total' => $records->count(),
+                ],
+                'plants' => $plants,
+>>>>>>> Stashed changes
             ],
         ]);
     }
@@ -77,26 +109,61 @@ class SuhuRuangColdStorageController extends Controller
             $record = PemeriksaanSuhuRuangV2::with(['user.plant', 'produk'])->where('uuid', $uuid)->first();
             $source = 'cs_meat';
         }
+
         if (!$record) return response()->json(['message' => 'Data suhu ruang tidak ditemukan.'], 404);
 
         $data = $source === 'food_processing' ? $this->transformV1($record) : $this->transformV2($record);
         return response()->json(['data' => $this->withoutSortFields($data)]);
     }
 
-    private function queryV1(Carbon $from, Carbon $to, ?int $plantId)
+    private function validateFilters(Request $request): array
     {
-        return $this->applyFilters(PemeriksaanSuhuRuang::with(['user.plant', 'produk']), $from, $to, $plantId);
+        return $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
+            'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+            'month' => ['nullable', 'date_format:Y-m'],
+            'plant_id' => ['nullable', 'integer'],
+            'plan_id' => ['nullable', 'integer'],
+            'plant_name' => ['nullable', 'string', 'max:100'],
+            'source' => ['nullable', 'in:food_processing,cs_meat'],
+        ]);
     }
 
-    private function queryV2(Carbon $from, Carbon $to, ?int $plantId)
+    private function getRecords(Carbon $from, Carbon $to, ?int $plantId, ?string $plantName, ?string $source)
     {
-        return $this->applyFilters(PemeriksaanSuhuRuangV2::with(['user.plant', 'produk']), $from, $to, $plantId);
+        $records = collect();
+        if ($source !== 'cs_meat') {
+            $records = $records->merge($this->queryV1($from, $to, $plantId, $plantName)->get()->map(fn ($r) => $this->transformV1($r)));
+        }
+        if ($source !== 'food_processing') {
+            $records = $records->merge($this->queryV2($from, $to, $plantId, $plantName)->get()->map(fn ($r) => $this->transformV2($r)));
+        }
+
+        return $records->filter(fn ($r) => $r['cold_storage'] !== [])->sortBy([
+            ['tanggal_sort', 'asc'],
+            ['created_at_sort', 'asc'],
+        ])->values();
     }
 
-    private function applyFilters($query, Carbon $from, Carbon $to, ?int $plantId)
+    private function queryV1(Carbon $from, Carbon $to, ?int $plantId, ?string $plantName = null)
+    {
+        return $this->applyFilters(PemeriksaanSuhuRuang::with(['user.plant', 'produk']), $from, $to, $plantId, $plantName);
+    }
+
+    private function queryV2(Carbon $from, Carbon $to, ?int $plantId, ?string $plantName = null)
+    {
+        return $this->applyFilters(PemeriksaanSuhuRuangV2::with(['user.plant', 'produk']), $from, $to, $plantId, $plantName);
+    }
+
+    private function applyFilters($query, Carbon $from, Carbon $to, ?int $plantId, ?string $plantName = null)
     {
         $query->whereBetween('tanggal', [$from->toDateString(), $to->toDateString()])->where('is_audit', false);
         if ($plantId !== null) $query->whereHas('user', fn ($q) => $q->where('id_plant', $plantId));
+        if ($plantName !== null && trim($plantName) !== '') {
+            $normalizedPlant = strtolower(trim($plantName));
+            $query->whereHas('user.plant', fn ($q) => $q->whereRaw('LOWER(plant) = ?', [$normalizedPlant]));
+        }
         return $query->orderBy('tanggal')->orderBy('created_at');
     }
 
@@ -161,5 +228,11 @@ class SuhuRuangColdStorageController extends Controller
     {
         unset($record['source'], $record['tanggal_sort'], $record['created_at_sort']);
         return $record;
+    }
+
+    private function numericTemperature($value): ?float
+    {
+        $normalized = str_replace(',', '.', (string) $value);
+        return $value !== null && $value !== '' && is_numeric($normalized) ? (float) $normalized : null;
     }
 }
