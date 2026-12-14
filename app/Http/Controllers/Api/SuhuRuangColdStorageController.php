@@ -36,16 +36,6 @@ class SuhuRuangColdStorageController extends Controller
                 'plant' => $plantName,
                 'source' => $validated['source'] ?? null,
             ],
-<<<<<<< Updated upstream
-            'count' => [
-                'food_processing' => $foodProcessing->count(),
-                'cs_meat' => $csMeat->count(),
-                'total' => $records->count(),
-            ],
-            'data' => [
-                'food_processing' => $foodProcessing,
-                'cs_meat' => $csMeat,
-=======
             'data' => [
                 'food_processing' => $records->where('source', 'food_processing')->map(fn ($r) => $this->withoutSortFields($r))->values(),
                 'cs_meat' => $records->where('source', 'cs_meat')->map(fn ($r) => $this->withoutSortFields($r))->values(),
@@ -95,7 +85,6 @@ class SuhuRuangColdStorageController extends Controller
                     'total' => $records->count(),
                 ],
                 'plants' => $plants,
->>>>>>> Stashed changes
             ],
         ]);
     }
