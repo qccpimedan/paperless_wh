@@ -1435,5 +1435,52 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 @endif
 @stack('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('submit', function (event) {
+        const form = event.target;
+
+        if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
+        if (form.method.toUpperCase() === 'GET' || form.classList.contains('allow-multiple-submit')) return;
+        if (form.dataset.submitting === 'true') {
+            event.preventDefault();
+            return;
+        }
+
+        form.dataset.submitting = 'true';
+        const formId = form.getAttribute('id');
+        let buttons = Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]'));
+
+        if (formId) {
+            buttons = buttons.concat(Array.from(document.querySelectorAll(
+                `button[type="submit"][form="${CSS.escape(formId)}"], input[type="submit"][form="${CSS.escape(formId)}"]`
+            )));
+        }
+
+        buttons.forEach(function (button) {
+            button.disabled = true;
+            button.dataset.originalText = button.tagName === 'BUTTON' ? button.innerHTML : button.value;
+
+            if (button.tagName === 'BUTTON') {
+                button.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Menyimpan...';
+            } else {
+                button.value = 'Menyimpan...';
+            }
+        });
+
+        window.setTimeout(function () {
+            if (form.dataset.submitting !== 'true') return;
+            form.dataset.submitting = 'false';
+            buttons.forEach(function (button) {
+                button.disabled = false;
+                if (button.dataset.originalText !== undefined) {
+                    if (button.tagName === 'BUTTON') button.innerHTML = button.dataset.originalText;
+                    else button.value = button.dataset.originalText;
+                }
+            });
+        }, 10000);
+    });
+});
+</script>
 </body>
 </html>
