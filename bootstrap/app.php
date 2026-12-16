@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', \App\Http\Middleware\SetPlantTimezone::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\CheckForceLogout::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\CheckMedanSubArea::class);
+        $middleware->appendToGroup('web', \App\Http\Middleware\PreventDuplicateRequests::class);
         $middleware->appendToGroup('api', \App\Http\Middleware\SetPlantTimezone::class);
         $middleware->alias([
             'dashboard.api' => \App\Http\Middleware\AuthenticateDashboardApiToken::class,

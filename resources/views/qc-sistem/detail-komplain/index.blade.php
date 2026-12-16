@@ -141,7 +141,8 @@
                                         <th>Dokumentasi</th>
                                         <th>Upload Supplier</th>
                                         <th>Verifikasi</th>
-                                        <th>Catatan Verifikasi</th>
+                                        <th>Dibuat Oleh</th>
+                                        {{-- <th>Catatan Verifikasi</th> --}}
                                         <th>Aksi</th>
                                     </tr>
                                 </thead>
@@ -222,7 +223,8 @@
                                                 @elseif($st === 'approved_spv') <span class="badge bg-success">Disetujui SPV QC</span>
                                                 @else <span class="badge bg-danger">{{ str_replace('_', ' ', $st) }}</span> @endif
                                             </td>
-                                            <td>{{ $item->verification_notes ?? '-' }}</td>
+                                            <td>{{ $item->user->name ?? '-' }}</td>
+                                            {{-- <td>{{ $item->verification_notes ?? '-' }}</td> --}}
                                             <td>
                                                 <div class="btn-vertical">
                                                     @can('view_detail_komplain') <a href="{{ route('detail-komplain.show', $item->uuid) }}" class="btn btn-sm btn-info text-white"><i class="bi bi-eye"></i></a> @endcan

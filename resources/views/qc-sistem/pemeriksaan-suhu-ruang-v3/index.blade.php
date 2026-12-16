@@ -153,6 +153,7 @@
                                         <th>Sub Area</th>
                                         @endif
                                         <th>Verifikasi</th>
+                                        <th>Dibuat Oleh</th>
                                         <th>Aksi</th>
                                     </tr>
                                 </thead>
@@ -211,6 +212,7 @@
                                                 @elseif($st === 'approved_spv') <span class="badge bg-success">Disetujui SPV QC</span>
                                                 @else <span class="badge bg-danger">{{ str_replace('_', ' ', $st) }}</span> @endif
                                             </td>
+                                            <td>{{ $item->user->name ?? '-' }}</td>
                                             <td>
                                                 <div class="btn-vertical">
                                                     @can('view_pemeriksaan_suhu_ruang_v3') <a href="{{ route('pemeriksaan-suhu-ruang-v3.show', $item->uuid) }}" class="btn btn-sm btn-info text-white"><i class="bi bi-eye"></i></a> @endcan
@@ -239,7 +241,7 @@
                                             </td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="{{ ($isPlantMedanHeader || $isSuperadminHeader) ? 8 : 7 }}" class="text-center py-4">Belum ada data</td></tr>
+                                    <tr><td colspan="{{ ($isPlantMedanHeader || $isSuperadminHeader) ? 9 : 8 }}" class="text-center py-4">Belum ada data</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>

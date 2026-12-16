@@ -7,6 +7,7 @@ use App\Models\Produk;
 use App\Models\Shift;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\QcAutoApprovalService;
 use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\SingleRecordViewExport;
@@ -212,7 +213,7 @@ class DetailKomplainController extends Controller
         $firstDibuat = $dibuatArr[0] ?? null;
         $firstSetujui = $setujuiArr[0] ?? null;
 
-        DetailKomplain::create([
+        $detailKomplain = DetailKomplain::create([
             'nama_supplier' => $request->nama_supplier,
             'tanggal_kedatangan' => $request->tanggal_kedatangan,
             'id_shift' => $request->id_shift,
@@ -245,6 +246,7 @@ class DetailKomplainController extends Controller
             'id_user' => Auth::id(),
             'status_verifikasi' => 'pending',
         ]);
+        app(QcAutoApprovalService::class)->applyOnCreate($detailKomplain, 'complaint');
 
         return redirect()->route('detail-komplain.index')
                        ->with('success', 'Komplain berhasil ditambahkan');

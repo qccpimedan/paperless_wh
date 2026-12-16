@@ -10,6 +10,7 @@ use App\Models\Shift;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\QcAutoApprovalService;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use App\Http\Controllers\Traits\HasAuditController;
 
@@ -165,12 +166,13 @@ class PemeriksaanKebersihanAreaController extends Controller
         }
 
         // Create pemeriksaan single header
-        PemeriksaanKebersihanArea::create([
+        $pemeriksaan = PemeriksaanKebersihanArea::create([
             'id_user' => Auth::id(),
             'id_shift' => $request->id_shift,
             'tanggal' => $request->tanggal,
             'area_data' => $areaData,
         ]);
+        app(QcAutoApprovalService::class)->applyOnCreate($pemeriksaan);
 
         return redirect()->route('pemeriksaan-kebersihan-area.index')->with('success', 'Pemeriksaan berhasil dibuat!');
     }

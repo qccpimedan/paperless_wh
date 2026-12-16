@@ -9,6 +9,7 @@ use App\Models\Produk;
 use App\Traits\EditablePer2JamTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\QcAutoApprovalService;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\PemeriksaanSuhuRuangExport;
 use App\Http\Controllers\Traits\HasAuditController;
@@ -142,7 +143,7 @@ class PemeriksaanSuhuRuangController extends Controller
 
         $suhuData = $this->prepareSuhuData($request);
 
-        PemeriksaanSuhuRuang::create([
+        $pemeriksaan = PemeriksaanSuhuRuang::create([
             'id_user' => Auth::id(),
             'id_shift' => $request->id_shift,
             'id_produk' => $request->id_produk,
@@ -153,6 +154,7 @@ class PemeriksaanSuhuRuangController extends Controller
             'keterangan' => $request->keterangan,
             'tindakan_koreksi' => $request->tindakan_koreksi,
         ]);
+        app(QcAutoApprovalService::class)->applyOnCreate($pemeriksaan);
 
         return redirect()->route('pemeriksaan-suhu-ruang.index')->with('success', 'Pemeriksaan suhu ruang berhasil dibuat!');
     }

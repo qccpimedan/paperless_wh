@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Exports\SingleRecordViewExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\QcAutoApprovalService;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use Maatwebsite\Excel\Facades\Excel;
 use Monarobase\CountryList\CountryListFacade as Countries;
@@ -425,6 +426,7 @@ return view('qc-sistem.pemeriksaan-produk-finish-good.index', compact('pemeriksa
             'image_finish_good_array' => $imagePaths,
             'upload_coa_array' => $coaPaths,
         ]);
+        app(QcAutoApprovalService::class)->applyOnCreate($pemeriksaan);
 
         return redirect()->route('pemeriksaan-produk-finish-good.index', $pemeriksaan->uuid)
             ->with('success', 'Data pemeriksaan Finish Good berhasil disimpan');

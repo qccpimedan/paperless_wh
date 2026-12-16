@@ -140,7 +140,8 @@
                                         <th>Masa Penyimpanan</th>
                                         <th>Jumlah Sampel</th>
                                         <th>Verifikasi</th>
-                                        <th>Catatan Verifikasi</th>
+                                        <th>Dibuat Oleh</th>
+                                        {{-- <th>Catatan Verifikasi</th> --}}
                                         <th>Aksi</th>
                                     </tr>
                                 </thead>
@@ -205,7 +206,8 @@
                                                 @elseif($st === 'approved_spv') <span class="badge bg-success">Disetujui SPV QC</span>
                                                 @else <span class="badge bg-danger">{{ str_replace('_', ' ', $st) }}</span> @endif
                                             </td>
-                                            <td>{{ $item->verification_notes ?? '-' }}</td>
+                                            {{-- <td>{{ $item->verification_notes ?? '-' }}</td> --}}
+                                            <td>{{ $item->user->name ?? '-' }}</td>
                                             <td>
                                                 <div class="btn-vertical">
                                                     @can('view_golden_sample_retort') <a href="{{ route('golden-sample-reports.show', $item->uuid) }}" class="btn btn-sm btn-info text-white"><i class="bi bi-eye"></i></a> @endcan
@@ -219,7 +221,7 @@
                                             </td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="{{ ($isPlantMedanHeader || $isSuperadminHeader) ? 12 : 11 }}" class="text-center py-4">Belum ada data</td></tr>
+                                    <tr><td colspan="{{ ($isPlantMedanHeader || $isSuperadminHeader) ? 13 : 12 }}" class="text-center py-4">Belum ada data</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>

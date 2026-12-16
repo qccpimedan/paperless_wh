@@ -11,6 +11,7 @@ use App\Models\Customer;
 use App\Models\Produk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\QcAutoApprovalService;
 use Illuminate\Validation\Rule;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
@@ -489,7 +490,8 @@ class PemeriksaanLoadingProdukController extends Controller
         
         $validated['produk_data'] = !empty($produkData) ? $produkData : null;
 
-        PemeriksaanLoadingProduk::create($validated);
+        $pemeriksaan = PemeriksaanLoadingProduk::create($validated);
+        app(QcAutoApprovalService::class)->applyOnCreate($pemeriksaan);
 
         return redirect()->route('pemeriksaan-loading-produk.index')
             ->with('success', 'Data pemeriksaan loading produk berhasil ditambahkan.');

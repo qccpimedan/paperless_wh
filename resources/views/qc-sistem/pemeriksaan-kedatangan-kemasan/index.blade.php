@@ -176,7 +176,8 @@
                                         <th>Bahan Kemasan</th>
                                         <th>Kode Produksi</th>
                                         <th>Verifikasi</th>
-                                        <th>Catatan</th>
+                                        <th>Dibuat Oleh</th>
+                                        {{-- <th>Catatan</th> --}}
                                         <th>Aksi</th>
                                     </tr>
                                 </thead>
@@ -261,7 +262,8 @@
                                                 @elseif($statusRow === 'approved_spv') <span class="badge bg-success">Disetujui SPV QC</span>
                                                 @else <span class="badge bg-danger">{{ str_replace('_', ' ', $statusRow) }}</span> @endif
                                             </td>
-                                            <td><small class="text-muted">{{ Str::limit($pemeriksaan->verification_notes ?? '-', 20) }}</small></td>
+                                            <td><small class="text-muted">{{ $pemeriksaan->user->name ?? '-' }}</small></td>
+                                            {{-- <td><small class="text-muted">{{ Str::limit($pemeriksaan->verification_notes ?? '-', 20) }}</small></td> --}}
                                             <td>
                                                 <div class="btn-vertical">
                                                     @can('view_pemeriksaan_kedatangan_kemasan') <a href="{{ route('pemeriksaan-kedatangan-kemasan.show', $pemeriksaan->uuid) }}" class="btn btn-sm btn-info text-white"><i class="bi bi-eye"></i></a> @endcan
@@ -276,7 +278,7 @@
                                             </td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="10" class="text-center py-4">Belum ada data</td></tr>
+                                    <tr><td colspan="11" class="text-center py-4">Belum ada data</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
