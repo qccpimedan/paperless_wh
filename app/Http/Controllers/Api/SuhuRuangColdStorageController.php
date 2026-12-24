@@ -35,7 +35,7 @@ class SuhuRuangColdStorageController extends Controller
         ]);
 
         $plantId = $validated['plant_id'] ?? $validated['plan_id'] ?? null;
-        $plantName = $validated['plant_name'] ?? null;
+        $plantName = isset($validated['plant_name']) ? trim($validated['plant_name']) : null;
         [$from, $to, $month] = $this->resolveDateRange($validated);
         $records = collect();
 
@@ -65,6 +65,7 @@ class SuhuRuangColdStorageController extends Controller
                 'end_date' => $validated['end_date'] ?? $to->format('Y-m-d'),
                 'month' => $month,
                 'plant_id' => $plantId,
+                'plant_name' => $plantName,
                 'source' => $validated['source'] ?? null,
             ],
             'count' => $total,
@@ -77,6 +78,7 @@ class SuhuRuangColdStorageController extends Controller
                 'from_date' => $pageRecords->first()['tanggal'] ?? null,
                 'to_date' => $pageRecords->last()['tanggal'] ?? null,
             ],
+            // `source` ikut dikirim: dashboard memakainya untuk memisahkan tab Food Processing / CS Meat.
             'data' => $pageRecords->map(fn ($r) => $this->withoutSortFields($r))->values(),
         ]);
     }
@@ -99,7 +101,7 @@ class SuhuRuangColdStorageController extends Controller
         ]);
 
         $plantId = $validated['plant_id'] ?? $validated['plan_id'] ?? null;
-        $plantName = $validated['plant_name'] ?? null;
+        $plantName = isset($validated['plant_name']) ? trim($validated['plant_name']) : null;
         [$from, $to, $month] = $this->resolveDateRange($validated);
         $records = collect();
 
@@ -175,7 +177,16 @@ class SuhuRuangColdStorageController extends Controller
     private function applyFilters($query, Carbon $from, Carbon $to, ?int $plantId, ?string $plantName = null)
     {
         $query->whereBetween('tanggal', [$from->toDateString(), $to->toDateString()])->where('is_audit', false);
-        if ($plantId !== null) $query->whereHas('user', fn ($q) => $q->where('id_plant', $plantId));
+
+        if ($plantId !== null) {
+            $query->whereHas('user', fn ($q) => $q->where('id_plant', $plantId));
+        }
+
+        // Nama persis, tidak peka huruf besar/kecil (mis. "salatiga" cocok dengan "Salatiga").
+        if ($plantName) {
+            $query->whereHas('user.plant', fn ($q) => $q->whereRaw('LOWER(plant) = ?', [mb_strtolower($plantName)]));
+        }
+
         return $query->orderBy('tanggal')->orderBy('created_at');
     }
 
@@ -236,9 +247,10 @@ class SuhuRuangColdStorageController extends Controller
         return $result;
     }
 
+    /** Buang field bantu pengurutan; `source` tetap dikirim untuk tab di dashboard. */
     private function withoutSortFields(array $record): array
     {
-        unset($record['source'], $record['tanggal_sort'], $record['created_at_sort']);
+        unset($record['tanggal_sort'], $record['created_at_sort']);
         return $record;
     }
 
