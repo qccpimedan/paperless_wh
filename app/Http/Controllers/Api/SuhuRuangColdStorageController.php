@@ -40,10 +40,10 @@ class SuhuRuangColdStorageController extends Controller
         $records = collect();
 
         if (($validated['source'] ?? null) !== 'cs_meat') {
-            $records = $records->merge($this->queryV1($from, $to, $plantId, $plantName)->get()->map(fn ($r) => $this->transformV1($r)));
+            $records = $records->merge($this->queryV1($from, $to, $plantId)->get()->map(fn ($r) => $this->transformV1($r)));
         }
         if (($validated['source'] ?? null) !== 'food_processing') {
-            $records = $records->merge($this->queryV2($from, $to, $plantId, $plantName)->get()->map(fn ($r) => $this->transformV2($r)));
+            $records = $records->merge($this->queryV2($from, $to, $plantId)->get()->map(fn ($r) => $this->transformV2($r)));
         }
 
         $records = $records->filter(fn ($r) => $r['cold_storage'] !== [])->sortBy([
@@ -65,7 +65,6 @@ class SuhuRuangColdStorageController extends Controller
                 'end_date' => $validated['end_date'] ?? $to->format('Y-m-d'),
                 'month' => $month,
                 'plant_id' => $plantId,
-                'plant_name' => $plantName,
                 'source' => $validated['source'] ?? null,
             ],
             'count' => $total,
@@ -156,13 +155,14 @@ class SuhuRuangColdStorageController extends Controller
             $record = PemeriksaanSuhuRuangV2::with(['user.plant', 'produk'])->where('uuid', $uuid)->first();
             $source = 'cs_meat';
         }
+
         if (!$record) return response()->json(['message' => 'Data suhu ruang tidak ditemukan.'], 404);
 
         $data = $source === 'food_processing' ? $this->transformV1($record) : $this->transformV2($record);
         return response()->json(['data' => $this->withoutSortFields($data)]);
     }
 
-    private function queryV1(Carbon $from, Carbon $to, ?int $plantId, ?string $plantName = null)
+    private function queryV1(Carbon $from, Carbon $to, ?int $plantId)
     {
         return $this->applyFilters(PemeriksaanSuhuRuang::with(['user.plant', 'produk']), $from, $to, $plantId, $plantName);
     }
@@ -176,9 +176,6 @@ class SuhuRuangColdStorageController extends Controller
     {
         $query->whereBetween('tanggal', [$from->toDateString(), $to->toDateString()])->where('is_audit', false);
         if ($plantId !== null) $query->whereHas('user', fn ($q) => $q->where('id_plant', $plantId));
-        if ($plantName !== null && $plantName !== '') {
-            $query->whereHas('user.plant', fn ($q) => $q->whereRaw('LOWER(plant) = ?', [strtolower($plantName)]));
-        }
         return $query->orderBy('tanggal')->orderBy('created_at');
     }
 
@@ -212,14 +209,10 @@ class SuhuRuangColdStorageController extends Controller
     {
         return [
             'source' => $source,
-            'uuid' => $record->uuid,
             'tanggal' => $record->tanggal?->format('d/m/Y'),
             'pukul' => $record->pukul ? Carbon::parse($record->pukul)->format('H:i') : null,
             'plant' => $record->user?->plant?->plant,
-            'plant_id' => $record->user?->id_plant,
-            'produk' => $record->produk?->nama_produk,
             'cold_storage' => $this->onlyColdStorageUnits($coldStorage),
-            'created_at' => $record->created_at?->toIso8601String(),
             'tanggal_sort' => $record->tanggal?->toDateString(),
             'created_at_sort' => $record->created_at?->timestamp ?? 0,
         ];
@@ -245,14 +238,7 @@ class SuhuRuangColdStorageController extends Controller
 
     private function withoutSortFields(array $record): array
     {
-        unset($record['tanggal_sort'], $record['created_at_sort']);
+        unset($record['source'], $record['tanggal_sort'], $record['created_at_sort']);
         return $record;
-    }
-
-    private function numericTemperature($value): ?float
-    {
-        if ($value === null || $value === '') return null;
-        $value = str_replace(',', '.', trim((string) $value));
-        return is_numeric($value) ? (float) $value : null;
     }
 }
