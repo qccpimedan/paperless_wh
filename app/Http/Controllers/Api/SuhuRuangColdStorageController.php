@@ -40,10 +40,10 @@ class SuhuRuangColdStorageController extends Controller
         $records = collect();
 
         if (($validated['source'] ?? null) !== 'cs_meat') {
-            $records = $records->merge($this->queryV1($from, $to, $plantId)->get()->map(fn ($r) => $this->transformV1($r)));
+            $records = $records->merge($this->queryV1($from, $to, $plantId, $plantName)->get()->map(fn ($r) => $this->transformV1($r)));
         }
         if (($validated['source'] ?? null) !== 'food_processing') {
-            $records = $records->merge($this->queryV2($from, $to, $plantId)->get()->map(fn ($r) => $this->transformV2($r)));
+            $records = $records->merge($this->queryV2($from, $to, $plantId, $plantName)->get()->map(fn ($r) => $this->transformV2($r)));
         }
 
         $records = $records->filter(fn ($r) => $r['cold_storage'] !== [])->sortBy([
@@ -162,7 +162,7 @@ class SuhuRuangColdStorageController extends Controller
         return response()->json(['data' => $this->withoutSortFields($data)]);
     }
 
-    private function queryV1(Carbon $from, Carbon $to, ?int $plantId)
+    private function queryV1(Carbon $from, Carbon $to, ?int $plantId, ?string $plantName = null)
     {
         return $this->applyFilters(PemeriksaanSuhuRuang::with(['user.plant', 'produk']), $from, $to, $plantId, $plantName);
     }
