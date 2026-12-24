@@ -83,7 +83,7 @@ Route::middleware(['auth'])->get('/keep-alive', function () {
     return response()->json([
         'status' => 'ok',
         'csrf_token' => csrf_token(),
-        'expires_at' => now()->addMinutes(config('session.lifetime', 120))->toISOString(),
+        'expires_at' => now()->addMinutes((int) config('session.lifetime', 120))->toISOString(),
     ]);
 })->name('keep-alive');
 
