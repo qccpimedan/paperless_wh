@@ -10,6 +10,15 @@ use Illuminate\Http\Request;
 
 class SuhuRuangColdStorageController extends Controller
 {
+    private const DEFAULT_PER_PAGE = 20;
+    private const MAX_PER_PAGE     = 100;
+
+    /**
+     * Detail pemeriksaan suhu ruang cold storage, dipaginasi per record
+     * (satu record = satu pemeriksaan, berisi hingga 4 unit cold storage).
+     * Gabungan dua tabel (food_processing dan cs_meat), jadi diurutkan dan
+     * dipotong per halaman di sini, bukan di database.
+     */
     public function index(Request $request)
     {
         $validated = $request->validate([
@@ -20,6 +29,8 @@ class SuhuRuangColdStorageController extends Controller
             'plant_id' => ['nullable', 'integer'],
             'plan_id' => ['nullable', 'integer'],
             'source' => ['nullable', 'in:food_processing,cs_meat'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:' . self::MAX_PER_PAGE],
         ]);
 
         $plantId = $validated['plant_id'] ?? $validated['plan_id'] ?? null;
@@ -38,6 +49,13 @@ class SuhuRuangColdStorageController extends Controller
             ['created_at_sort', 'asc'],
         ])->values();
 
+        $total    = $records->count();
+        $page     = (int) ($validated['page'] ?? 1);
+        $perPage  = (int) ($validated['per_page'] ?? self::DEFAULT_PER_PAGE);
+        $lastPage = max(1, (int) ceil($total / $perPage));
+
+        $pageRecords = $records->forPage($page, $perPage)->values();
+
         return response()->json([
             'filters' => [
                 'date' => $validated['date'] ?? null,
@@ -47,8 +65,17 @@ class SuhuRuangColdStorageController extends Controller
                 'plant_id' => $plantId,
                 'source' => $validated['source'] ?? null,
             ],
-            'count' => $records->count(),
-            'data' => $records->map(fn ($r) => $this->withoutSortFields($r))->values(),
+            'count' => $total,
+            'pagination' => [
+                'current_page' => $page,
+                'per_page' => $perPage,
+                'total_rows' => $total,
+                'last_page' => $lastPage,
+                'has_more' => $page < $lastPage,
+                'from_date' => $pageRecords->first()['tanggal'] ?? null,
+                'to_date' => $pageRecords->last()['tanggal'] ?? null,
+            ],
+            'data' => $pageRecords->map(fn ($r) => $this->withoutSortFields($r))->values(),
         ]);
     }
 
