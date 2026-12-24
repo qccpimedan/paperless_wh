@@ -24,6 +24,12 @@ Route::post('/activation', [ApiController::class, 'activation']);
 Route::post('/plant-sync', [ApiController::class, 'syncPlant']);
 
 Route::middleware('dashboard.api')->group(function () {
+    // Endpoint detail suhu dengan pagination.
+    Route::get('/temperature', [SuhuRuangColdStorageController::class, 'index']);
+
+    // Endpoint ringkasan suhu.
+    Route::get('/temperature/summary', [SuhuRuangColdStorageController::class, 'summary']);
+
     Route::get('/dashboard/suhu-ruang/cold-storage', [SuhuRuangColdStorageController::class, 'index']);
     Route::get('/dashboard/suhu-ruang/cold-storage/{uuid}', [SuhuRuangColdStorageController::class, 'show'])->whereUuid('uuid');
 });
