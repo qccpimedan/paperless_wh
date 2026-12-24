@@ -241,4 +241,15 @@ class SuhuRuangColdStorageController extends Controller
         unset($record['source'], $record['tanggal_sort'], $record['created_at_sort']);
         return $record;
     }
+
+    private function numericTemperature($value): ?float
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $value = str_replace(',', '.', trim((string) $value));
+
+        return is_numeric($value) ? (float) $value : null;
+    }
 }
