@@ -10,9 +10,29 @@ use Illuminate\Http\Request;
 
 class SuhuRuangColdStorageController extends Controller
 {
+    private const DEFAULT_PER_PAGE = 20;
+    private const MAX_PER_PAGE     = 100;
+
+    /**
+     * Detail pemeriksaan suhu ruang cold storage, dipaginasi per record
+     * (satu record = satu pemeriksaan, berisi hingga 4 unit cold storage).
+     * Gabungan dua tabel (food_processing dan cs_meat), jadi diurutkan dan
+     * dipotong per halaman di sini, bukan di database.
+     */
     public function index(Request $request)
     {
-        $validated = $this->validateFilters($request);
+        $validated = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
+            'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+            'month' => ['nullable', 'date_format:Y-m'],
+            'plant_id' => ['nullable', 'integer'],
+            'plan_id' => ['nullable', 'integer'],
+            'source' => ['nullable', 'in:food_processing,cs_meat'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:' . self::MAX_PER_PAGE],
+        ]);
+
         $plantId = $validated['plant_id'] ?? $validated['plan_id'] ?? null;
         $plantName = $validated['plant_name'] ?? null;
         [$from, $to, $month] = $this->resolveDateRange($validated);
@@ -27,6 +47,13 @@ class SuhuRuangColdStorageController extends Controller
             ->map(fn ($r) => $this->withoutSortFields($r))
             ->values();
 
+        $total    = $records->count();
+        $page     = (int) ($validated['page'] ?? 1);
+        $perPage  = (int) ($validated['per_page'] ?? self::DEFAULT_PER_PAGE);
+        $lastPage = max(1, (int) ceil($total / $perPage));
+
+        $pageRecords = $records->forPage($page, $perPage)->values();
+
         return response()->json([
             'filters' => [
                 'date' => $validated['date'] ?? null,
@@ -36,56 +63,17 @@ class SuhuRuangColdStorageController extends Controller
                 'plant' => $plantName,
                 'source' => $validated['source'] ?? null,
             ],
-            'data' => [
-                'food_processing' => $records->where('source', 'food_processing')->map(fn ($r) => $this->withoutSortFields($r))->values(),
-                'cs_meat' => $records->where('source', 'cs_meat')->map(fn ($r) => $this->withoutSortFields($r))->values(),
+            'count' => $total,
+            'pagination' => [
+                'current_page' => $page,
+                'per_page' => $perPage,
+                'total_rows' => $total,
+                'last_page' => $lastPage,
+                'has_more' => $page < $lastPage,
+                'from_date' => $pageRecords->first()['tanggal'] ?? null,
+                'to_date' => $pageRecords->last()['tanggal'] ?? null,
             ],
-        ]);
-    }
-
-    public function summary(Request $request)
-    {
-        $validated = $this->validateFilters($request);
-        $plantId = $validated['plant_id'] ?? $validated['plan_id'] ?? null;
-        $plantName = $validated['plant_name'] ?? null;
-        [$from, $to, $month] = $this->resolveDateRange($validated);
-        $records = $this->getRecords($from, $to, $plantId, $plantName, $validated['source'] ?? null);
-
-        $plants = $records->groupBy('plant')->map(function ($plantRecords, $plant) {
-            $actuals = $plantRecords
-                ->flatMap(fn ($record) => collect($record['cold_storage']))
-                ->pluck('actual')
-                ->map(fn ($value) => $this->numericTemperature($value))
-                ->filter(fn ($value) => $value !== null)
-                ->values();
-
-            $insideStd = $actuals->filter(fn ($value) => $value <= -18)->count();
-
-            return [
-                'plant' => $plant,
-                'avg' => $actuals->isNotEmpty() ? round($actuals->avg(), 2) : null,
-                'inside_std' => $insideStd,
-                'outside_std' => $actuals->count() - $insideStd,
-            ];
-        })->values();
-
-        return response()->json([
-            'success' => true,
-            'filters' => [
-                'month' => $month,
-                'start_date' => $validated['start_date'] ?? $from->format('Y-m-d'),
-                'end_date' => $validated['end_date'] ?? $to->format('Y-m-d'),
-                'plant' => $plantName,
-                'source' => $validated['source'] ?? null,
-            ],
-            'data' => [
-                'count' => [
-                    'food_processing' => $records->where('source', 'food_processing')->count(),
-                    'cs_meat' => $records->where('source', 'cs_meat')->count(),
-                    'total' => $records->count(),
-                ],
-                'plants' => $plants,
-            ],
+            'data' => $pageRecords->map(fn ($r) => $this->withoutSortFields($r))->values(),
         ]);
     }
 
@@ -217,11 +205,5 @@ class SuhuRuangColdStorageController extends Controller
     {
         unset($record['source'], $record['tanggal_sort'], $record['created_at_sort']);
         return $record;
-    }
-
-    private function numericTemperature($value): ?float
-    {
-        $normalized = str_replace(',', '.', (string) $value);
-        return $value !== null && $value !== '' && is_numeric($normalized) ? (float) $normalized : null;
     }
 }
