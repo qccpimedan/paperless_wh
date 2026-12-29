@@ -58,7 +58,7 @@ Route::get('/csrf-token', function (\Illuminate\Http\Request $request) {
         'csrf_token' => csrf_token(),
         'authenticated' => auth()->check(),
     ]);
-})->middleware('web')->name('csrf-token');
+})->name('csrf-token');
 
 // Authentication Routes
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
