@@ -27,7 +27,9 @@
         isRefreshingToken = true;
 
         try {
-            const endpoint = window.CSRF_TOKEN_URL || '/csrf-token';
+            // Jangan memakai URL root statis karena aplikasi dapat berjalan
+            // di subfolder seperti /smart-wh.
+            const endpoint = window.CSRF_TOKEN_URL || new URL('csrf-token', document.baseURI).toString();
             const response = await fetch(endpoint, {
                 method: 'GET',
                 headers: {

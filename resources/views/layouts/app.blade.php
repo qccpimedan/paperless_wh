@@ -1326,7 +1326,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (remaining <= 0) {
                 clearInterval(countdownInterval);
                 countdownInterval = null;
-                window.location.href = '/login';
+                window.location.href = @json(route('login'));
             }
         }, 1000);
     }
@@ -1354,7 +1354,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }, timeUntilWarn);
 
         expireTimer = setTimeout(function() {
-            if (!popupShown) window.location.href = '/login';
+                if (!popupShown) window.location.href = @json(route('login'));
         }, timeUntilExpire);
     }
 
@@ -1369,7 +1369,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (logoutForm) {
             logoutForm.submit();
         } else {
-            window.location.href = '/login';
+            window.location.href = @json(route('login'));
         }
     });
 
@@ -1383,6 +1383,12 @@ document.addEventListener('DOMContentLoaded', function() {
     scheduleWarning();
 
 })();
+</script>
+<script>
+    // Gunakan URL hasil Laravel agar tetap benar saat aplikasi dijalankan
+    // di subfolder, misalnya /smart-wh.
+    window.CSRF_TOKEN_URL = @json(route('csrf-token'));
+    window.APP_LOGIN_URL = @json(route('login'));
 </script>
 <script src="{{ asset('js/csrf-refresh.js') }}"></script>
 @if(auth()->check() && session()->pull('show_sub_area_modal'))
