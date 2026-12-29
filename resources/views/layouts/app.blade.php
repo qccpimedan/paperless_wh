@@ -1011,12 +1011,20 @@ document.addEventListener('DOMContentLoaded', function() {
     if (notificationBell) {
         notificationBell.addEventListener('click', function(e) {
             e.preventDefault();
-            notificationDropdown.style.display = notificationDropdown.style.display === 'none' ? 'block' : 'none';
+            if (notificationDropdown) {
+                notificationDropdown.style.display = notificationDropdown.style.display === 'none' ? 'block' : 'none';
+            }
         });
     }
 
 // Update notification bell dengan data dari API V1 dan V2
 function updateNotificationBell() {
+    // Beberapa halaman tidak menampilkan komponen notification bell.
+    // Jangan jalankan manipulasi DOM jika elemennya memang tidak ada.
+    if (!notificationCount || !notificationBadge || !notificationDropdownList) {
+        return;
+    }
+
     Promise.all([
         fetchApi('{{ route("api.editable-records") }}'),
         fetchApi('{{ route("api.editable-records-v2") }}')
@@ -1057,6 +1065,7 @@ setInterval(updateNotificationBell, 60000);
 
 // Close dropdown saat klik di luar
 document.addEventListener('click', function(e) {
+    if (!notificationDropdown) return;
     if (!e.target.closest('#notification-bell') && !e.target.closest('#notification-dropdown')) {
         notificationDropdown.style.display = 'none';
     }
