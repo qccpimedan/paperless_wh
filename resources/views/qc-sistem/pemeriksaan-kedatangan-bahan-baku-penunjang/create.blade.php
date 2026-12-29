@@ -1669,7 +1669,6 @@ function initBbpCollapses() {
             try {
                 const instance = new Choices(produkSelect, {
                     searchResultLimit: 100,
-                        searchFuzziness: 0.000001,
                         fuseOptions: { ignoreLocation: true, threshold: 0.2, matchAllTokens: false },
                         searchEnabled: true,
                         searchPlaceholderValue: 'Cari...',
@@ -1818,6 +1817,45 @@ function initBbpCollapses() {
         syncHeaderToDetails(rowEl);
     }
 
+    // Sinkronkan nilai header produk ke setiap detail produk.
+    function syncHeaderToDetails(rowEl) {
+        if (!rowEl) return;
+
+        const kategoriSelect = rowEl.querySelector('select.kategori-produk-select');
+        const produkSelect = rowEl.querySelector('select.produk-select');
+        const kategoriVal = kategoriSelect ? String(kategoriSelect.value || '') : '';
+        const produkVal = produkSelect ? String(produkSelect.value || '') : '';
+
+        const getValues = (type) => Array.from(
+            rowEl.querySelectorAll(`.${type}-badges .badge-removable[data-value]`)
+        ).map((el) => String(el.dataset.value || '').trim()).filter(Boolean);
+
+        const produsenVals = getValues('produsen');
+        const distributorVals = getValues('distributor');
+
+        rowEl.querySelectorAll('.detail-item').forEach((detailEl) => {
+            const kategoriHidden = detailEl.querySelector('input.kategori-code-hidden');
+            const produkHidden = detailEl.querySelector('input.produk-id-hidden');
+            if (kategoriHidden) kategoriHidden.value = kategoriVal;
+            if (produkHidden) produkHidden.value = produkVal;
+
+            const syncHidden = (type, values) => {
+                const wrapper = detailEl.querySelector(`.${type}-hidden-inputs`);
+                if (!wrapper) return;
+                wrapper.innerHTML = '';
+                values.forEach((value) => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.value = value;
+                    wrapper.appendChild(input);
+                });
+            };
+
+            syncHidden('produsen', produsenVals);
+            syncHidden('distributor', distributorVals);
+        });
+    }
+
     function setupDynamicFormListeners() {
         // Prevent duplicate bindings when this function is called multiple times
         if (window.__bbpUnifiedRowListenersBound) {
@@ -1890,7 +1928,6 @@ function initBbpCollapses() {
             try {
                 const instance = new Choices(select, {
                     searchResultLimit: 100,
-                        searchFuzziness: 0.000001,
                         fuseOptions: { ignoreLocation: true, threshold: 0.2, matchAllTokens: false },
                         searchEnabled: true,
                     removeItemButton: true,
@@ -2404,7 +2441,6 @@ function initBbpCollapses() {
             try {
                 const instance = new Choices(select, {
                     searchResultLimit: 100,
-                        searchFuzziness: 0.000001,
                         fuseOptions: { ignoreLocation: true, threshold: 0.2, matchAllTokens: false },
                         searchEnabled: true,
                     removeItemButton: true,
