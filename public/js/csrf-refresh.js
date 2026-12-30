@@ -220,6 +220,7 @@
             }
 
             console.log('[CSRF Guard] Pre-submit refreshing CSRF token...');
+            let tokenReady = false;
 
             try {
                 // Refresh token dengan timeout 3 detik
@@ -232,22 +233,36 @@
                     const tokenInput = form.querySelector('input[name="_token"]');
                     if (tokenInput) {
                         tokenInput.value = newToken;
+                        tokenReady = true;
                     }
                 }
             } catch (err) {
-                console.warn('[CSRF Guard] Pre-submit token fetch failed, submitting with current token.', err);
+                console.warn('[CSRF Guard] Pre-submit token fetch failed. Submit dibatalkan agar tidak memakai token lama.', err);
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalText;
                 }
 
-                // Lanjutkan submit form secara resmi
-                form.dataset.csrfGuardPassed = 'true';
-                if (typeof form.requestSubmit === 'function') {
-                    form.requestSubmit();
+                if (tokenReady) {
+                    // Lanjutkan submit hanya setelah token terbaru dari server terpasang.
+                    form.dataset.csrfGuardPassed = 'true';
+                    if (typeof form.requestSubmit === 'function') {
+                        form.requestSubmit();
+                    } else {
+                        form.submit();
+                    }
                 } else {
-                    form.submit();
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Sesi perlu disegarkan',
+                            text: 'Token keamanan belum berhasil diperbarui. Silakan klik Simpan sekali lagi.',
+                            confirmButtonText: 'Mengerti'
+                        });
+                    } else {
+                        alert('Token keamanan belum berhasil diperbarui. Silakan klik Simpan sekali lagi.');
+                    }
                 }
             }
         }, true);

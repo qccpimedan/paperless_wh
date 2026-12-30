@@ -1154,9 +1154,6 @@ document.addEventListener('DOMContentLoaded', function() {
     let popupShown       = false;
     let activityDebounce = null;
 
-    // Multi-tab Broadcast Channel
-    const csrfChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('csrf_token_sync_channel') : null;
-
     // ---------- Deteksi aktivitas user ----------
     const ACTIVITY_EVENTS = ['mousedown', 'mousemove', 'keydown', 'touchstart', 'scroll', 'click', 'input'];
 
@@ -1247,7 +1244,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return m + ':' + String(s).padStart(2, '0');
     }
 
-    function updateCsrfTokens(newToken, broadcast = true) {
+    function updateCsrfTokens(newToken) {
         if (!newToken) return;
         
         // Update semua input _token di halaman ini
@@ -1257,52 +1254,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const meta = document.querySelector('meta[name="csrf-token"]');
         if (meta) meta.setAttribute('content', newToken);
 
-        if (broadcast) {
-            // Broadcast ke tab lain via BroadcastChannel
-            if (csrfChannel) {
-                try { csrfChannel.postMessage({ type: 'CSRF_REFRESH', token: newToken }); } catch(e){}
-            }
-            // Fallback via localStorage (memicu storage event di tab lain)
-            try {
-                localStorage.setItem('app_latest_csrf_token', newToken);
-                localStorage.setItem('app_csrf_timestamp', Date.now().toString());
-            } catch(e){}
-        }
     }
-
-    // Listen sync dari tab lain (BroadcastChannel)
-    if (csrfChannel) {
-        csrfChannel.onmessage = function(e) {
-            if (e.data && e.data.type === 'CSRF_REFRESH' && e.data.token) {
-                updateCsrfTokens(e.data.token, false);
-                sessionExpiresAt = Date.now() + SESSION_LIFETIME_MS;
-                scheduleWarning();
-            }
-        };
-    }
-
-    // Listen sync dari tab lain (window storage event fallback)
-    window.addEventListener('storage', function(e) {
-        if (e.key === 'app_latest_csrf_token' && e.newValue) {
-            updateCsrfTokens(e.newValue, false);
-            sessionExpiresAt = Date.now() + SESSION_LIFETIME_MS;
-            scheduleWarning();
-        }
-    });
-
-    // Intercept FORM SUBMIT: pastikan token yang dipakai adalah token paling baru sebelum dikirim!
-    document.addEventListener('submit', function(e) {
-        const form = e.target;
-        if (!form || (form.method && form.method.toUpperCase() === 'GET')) return;
-
-        const latestToken = localStorage.getItem('app_latest_csrf_token');
-        if (latestToken) {
-            const tokenInput = form.querySelector('input[name="_token"]');
-            if (tokenInput && tokenInput.value !== latestToken) {
-                tokenInput.value = latestToken;
-            }
-        }
-    }, true);
 
     function refreshSession() {
         fetch(KEEPALIVE_URL, {
