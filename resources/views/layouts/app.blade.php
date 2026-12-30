@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Paperless QC-WH</title>
 
     <link href="{{asset('dist/css/fonts.css')}}" rel="stylesheet">
@@ -1398,6 +1399,14 @@ document.addEventListener('DOMContentLoaded', function() {
     // di subfolder, misalnya /smart-wh.
     window.CSRF_TOKEN_URL = @json(route('csrf-token'));
     window.APP_LOGIN_URL = @json(route('login'));
+
+    if (window.jQuery && window.jQuery.ajaxSetup) {
+        window.jQuery.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+            }
+        });
+    }
 </script>
 <script src="{{ asset('js/csrf-refresh.js') }}"></script>
 @if(auth()->check() && session()->pull('show_sub_area_modal'))
