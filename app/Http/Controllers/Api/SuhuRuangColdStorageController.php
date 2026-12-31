@@ -201,7 +201,11 @@ class SuhuRuangColdStorageController extends Controller
             $to = Carbon::createFromFormat('Y-m-d', $filters['end_date'] ?? $filters['start_date'])->endOfDay();
             return [$from, $to, $from->format('Y-m')];
         }
-        $month = Carbon::createFromFormat('Y-m', $filters['month'] ?? now()->format('Y-m'));
+        // Tambahkan tanggal 01 agar Carbon tidak memakai tanggal hari ini.
+        // Jika hari ini tanggal 31 lalu month=2026-11, parsing Y-m dapat
+        // overflow menjadi 2026-12-01 karena November tidak memiliki tanggal 31.
+        $monthValue = $filters['month'] ?? now()->format('Y-m');
+        $month = Carbon::createFromFormat('Y-m-d', $monthValue . '-01');
         return [$month->copy()->startOfMonth(), $month->copy()->endOfMonth(), $month->format('Y-m')];
     }
 
